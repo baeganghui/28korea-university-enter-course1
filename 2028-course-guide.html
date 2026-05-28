@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2028 대입 이수과목 가이드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --card: #fafaf8;
+  --ink: #1a1a16;
+  --muted: #7a7a6e;
+  --border: #e0ddd6;
+  --core: #c0392b;
+  --core-bg: #fdf0ef;
+  --rec: #1a6b3c;
+  --rec-bg: #eef7f2;
+  --req: #1a4a8a;
+  --req-bg: #eef2fc;
+  --accent: #d4820a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 0 0 60px;
+}
+
+/* Header */
+.header {
+  background: var(--ink);
+  color: white;
+  padding: 28px 20px 22px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '2028';
+  position: absolute;
+  font-size: 120px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.04);
+  top: -20px; right: -10px;
+  font-family: 'DM Mono', monospace;
+  pointer-events: none;
+}
+.header h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.header p {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.5);
+  margin-top: 5px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot.core { background: var(--core); }
+.dot.rec  { background: var(--rec); }
+.dot.req  { background: var(--req); }
+
+/* Search */
+.search-wrap {
+  padding: 14px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.search-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.88rem;
+  background: var(--bg);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-input:focus { border-color: var(--ink); }
+.search-input::placeholder { color: var(--muted); }
+
+/* Category tabs */
+.cat-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 12px 16px;
+  scrollbar-width: none;
+  background: var(--bg);
+}
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cat-tab.active, .cat-tab:hover {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+
+/* Cards */
+.cards { padding: 0 14px; }
+
+.dept-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  animation: fadeUp 0.25s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.dept-header {
+  padding: 14px 16px 12px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.dept-card.open .dept-header { border-bottom-color: var(--border); }
+
+.dept-title-row { display: flex; flex-direction: column; gap: 3px; }
+.dept-category {
+  font-size: 0.65rem;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dept-name {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.dept-univ {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.toggle-icon {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem;
+  transition: transform 0.25s;
+  flex-shrink: 0;
+}
+.dept-card.open .toggle-icon { transform: rotate(180deg); }
+
+.dept-body {
+  display: none;
+  padding: 14px 16px;
+}
+.dept-card.open .dept-body { display: block; }
+
+.section-label {
+  font-size: 0.68rem;
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  margin-top: 14px;
+}
+.section-label:first-child { margin-top: 0; }
+.section-label.core { color: var(--core); }
+.section-label.rec  { color: var(--rec); }
+.section-label.req  { color: var(--req); }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.tag.core { background: var(--core-bg); color: var(--core); }
+.tag.rec  { background: var(--rec-bg);  color: var(--rec); }
+.tag.req  { background: var(--req-bg);  color: var(--req); }
+
+.note {
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--card);
+  border-radius: 8px;
+  border-left: 3px solid var(--border);
+}
+
+/* Source notice */
+.source-bar {
+  margin: 16px 14px 0;
+  padding: 10px 14px;
+  background: #fffbf0;
+  border: 1px solid #ead9a0;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  color: #8a6a00;
+  line-height: 1.6;
+}
+
+/* Empty state */
+.empty {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Count badge */
+.count-bar {
+  padding: 8px 16px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>2028 대입 이수과목 가이드</h1>
+  <p>고교학점제 · 계열별 핵심·권장·필수 과목</p>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot core"></div> 핵심과목 (사실상 필수)</div>
+  <div class="legend-item"><div class="dot rec"></div> 권장과목</div>
+  <div class="legend-item"><div class="dot req"></div> 필수이수과목</div>
+</div>
+
+<div class="search-wrap">
+  <input class="search-input" id="searchInput" type="text" placeholder="계열, 학과, 과목명 검색..." oninput="render()">
+</div>
+
+<div class="cat-tabs" id="catTabs"></div>
+
+<div class="source-bar">
+  ⚠️ 대학별 발표 자료(서울대·경희대·고려대·연세대·중앙대·건국대 등) 기반. 대학마다 발표 방식·범위가 다르며, 반드시 <strong>각 대학 입학처 공식 자료</strong>를 최종 확인하세요.
+</div>
+
+<div class="count-bar" id="countBar"></div>
+<div class="cards" id="cards"></div>
+
+<script>
+const DB = [
+  // ── 의약계열 ──────────────────────────────
+  {
+    cat: "의약계열",
+    name: "의예과 / 의학과",
+    univ: "서울대·경희대·연세대 등",
+    core: ["생명과학(일반선택)", "화학(일반선택)", "세포와 물질대사", "생물의 유전", "화학 반응의 세계", "물질과 에너지"],
+    rec:  ["미적분Ⅱ", "기하", "역학과 에너지", "전자기와 양자"],
+    req:  ["대수", "미적분Ⅰ", "확률과 통계"],
+    note: "경희대는 수학(대수·미적Ⅰ·확통)을 핵심과목으로 지정. 서울대는 진로선택 과학 3과목 이상 권장."
+  },
+  {
+    cat: "의약계열",
+    name: "약학과",
+    univ: "서울대·연세대·성균관대 등",
+    core: ["화학(일반선택)", "생명과학(일반선택)", "화학 반응의 세계"],
+    rec:  ["세포와 물질대사", "미적분Ⅱ", "기하", "물질과 에너지"],
+    req:  ["대수", "미적분Ⅰ", "확률과 통계"],
+    note: "서울대 기준 화학 또는 생명과학 우선 이수 권장."
+  },
+  {
+    cat: "의약계열",
+    name: "치의예과 / 한의예과",
+    univ: "경희대·연세대·부산대 등",
+    core: ["생명과학(일반선택)", "화학(일반선택)", "세포와 물질대사"],
+    rec:  ["화학 반응의 세계", "생물의 유전", "미적분Ⅱ"],
+    req:  ["대수", "미적분Ⅰ", "확률과 통계"],
+    note: "계열 특성상 생명·화학 심화 과목 이수 강조."
+  },
+  {
+    cat: "의약계열",
+    name: "간호학과",
+    univ: "서울대·연세대·이화여대 등",
+    core: ["생명과학(일반선택)"],
+    rec:  ["화학(일반선택)", "세포와 물질대사", "확률과 통계"],
+    req:  ["대수", "미적분Ⅰ"],
+    note: "생명과학 중심, 수학은 대수·미적분Ⅰ 기반 이수 권장."
+  },
+
+  // ── 자연·공학계열 ─────────────────────────
+  {
+    cat: "자연·공학계열",
+    name: "공과대학 (전체)",
+    univ: "서울대·연세대·한양대·건국대 등",
+    core: ["대수", "미적분Ⅰ", "확률과 통계"],
+    rec:  ["미적분Ⅱ", "기하", "역학과 에너지", "전자기와 양자", "물리학(일반선택)"],
+    req:  ["수학(공통)", "영어(공통)"],
+    note: "서울대·한양대 진로선택 과학 3과목 이상 권장. 건국대는 '일반선택 먼저 이수 후 진로선택' 안내."
+  },
+  {
+    cat: "자연·공학계열",
+    name: "컴퓨터·AI·소프트웨어",
+    univ: "서울대·KAIST·성균관대 등",
+    core: ["대수", "미적분Ⅰ", "확률과 통계", "인공지능 기초"],
+    rec:  ["미적분Ⅱ", "기하", "정보과학", "물리학(일반선택)"],
+    req:  ["수학(공통)", "정보(공통)"],
+    note: "정보·AI 관련 진로선택 과목 이수 적극 권장."
+  },
+  {
+    cat: "자연·공학계열",
+    name: "수학과 / 통계학과",
+    univ: "서울대·연세대·고려대 등",
+    core: ["대수", "미적분Ⅰ", "확률과 통계", "미적분Ⅱ"],
+    rec:  ["기하", "수학과 문화", "경제수학"],
+    req:  ["수학(공통)"],
+    note: "수학 심화 과목 전반 이수 권장. 기하는 핵심에 준하는 수준."
+  },
+  {
+    cat: "자연·공학계열",
+    name: "물리학과 / 천문우주학과",
+    univ: "서울대·연세대·포스텍 등",
+    core: ["물리학(일반선택)", "역학과 에너지", "전자기와 양자"],
+    rec:  ["미적분Ⅱ", "기하", "화학(일반선택)"],
+    req:  ["대수", "미적분Ⅰ"],
+    note: "역학·전자기 두 과목은 사실상 필수 수준으로 권장."
+  },
+  {
+    cat: "자연·공학계열",
+    name: "화학과 / 화학공학과",
+    univ: "서울대·연세대·성균관대 등",
+    core: ["화학(일반선택)", "화학 반응의 세계", "물질과 에너지"],
+    rec:  ["미적분Ⅱ", "생명과학(일반선택)", "물리학(일반선택)"],
+    req:  ["대수", "미적분Ⅰ", "확률과 통계"],
+    note: "화학 진로선택 과목 2개 이상 이수 권장."
+  },
+  {
+    cat: "자연·공학계열",
+    name: "생명과학과 / 생물학과",
+    univ: "서울대·연세대·고려대 등",
+    core: ["생명과학(일반선택)", "세포와 물질대사", "생물의 유전"],
+    rec:  ["화학(일반선택)", "생태와 환경", "확률과 통계"],
+    req:  ["대수", "미적분Ⅰ"],
+    note: "생명 진로선택 과목 2개 이상 강조."
+  },
+  {
+    cat: "자연·공학계열",
+    name: "건축학과 / 도시공학과",
+    univ: "서울대·한양대·연세대 등",
+    core: ["대수", "미적분Ⅰ"],
+    rec:  ["기하", "물리학(일반선택)", "역학과 에너지", "미술 창작"],
+    req:  ["수학(공통)"],
+    note: "기하 과목이 실질적으로 중요. 미술 관련 과목도 권장하는 대학 존재."
+  },
+
+  // ── 인문·사회계열 ─────────────────────────
+  {
+    cat: "인문·사회계열",
+    name: "인문대학 (국어국문·사학·철학 등)",
+    univ: "서울대·고려대·연세대 등",
+    core: ["화법과 언어", "독서와 작문"],
+    rec:  ["제2외국어 1과목 이상", "한문Ⅰ", "역사로 탐구하는 현대 세계"],
+    req:  ["국어(공통)", "영어(공통)"],
+    note: "서울대 기준 제2외/한문 1과목 이상 이수 권장. 인문계열은 특정 과목 강제 지정 없는 경우도 많음."
+  },
+  {
+    cat: "인문·사회계열",
+    name: "사회과학대학 (경제·사회·정치·심리)",
+    univ: "서울대·연세대·성균관대·건국대 등",
+    core: ["국어(공통)", "영어(공통)"],
+    rec:  ["경제", "정치와 법", "사회문제 탐구", "확률과 통계", "대수"],
+    req:  ["수학(공통)"],
+    note: "건국대 사회과학 계열: 국어·사회·수학(대수·미적Ⅰ·확통) 이수 권장."
+  },
+  {
+    cat: "인문·사회계열",
+    name: "경영학과 / 경제학과",
+    univ: "서울대·연세대·고려대·한양대 등",
+    core: ["대수", "미적분Ⅰ", "확률과 통계"],
+    rec:  ["경제", "정치와 법", "금융과 경제생활", "사회문제 탐구"],
+    req:  ["수학(공통)", "국어(공통)", "영어(공통)"],
+    note: "수학 역량 중요. 경제 관련 선택과목 이수 적극 권장."
+  },
+  {
+    cat: "인문·사회계열",
+    name: "법학과 / 행정학과",
+    univ: "서울대·고려대·성균관대 등",
+    core: ["정치와 법"],
+    rec:  ["사회문제 탐구", "경제", "역사로 탐구하는 현대 세계", "확률과 통계"],
+    req:  ["국어(공통)", "영어(공통)"],
+    note: "정치와 법은 핵심에 준하는 과목. 사회 교과 전반 충실히 이수 권장."
+  },
+  {
+    cat: "인문·사회계열",
+    name: "교육학과 / 사범대학",
+    univ: "서울대·이화여대·고려대 등",
+    core: ["전공 교과 연계 과목"],
+    rec:  ["심리학", "사회문제 탐구", "제2외국어"],
+    req:  ["국어(공통)", "영어(공통)", "수학(공통)"],
+    note: "전공(수학교육→수학 심화 / 국어교육→국어 심화 등) 연계 과목 이수 필수."
+  },
+
+  // ── 예체능계열 ────────────────────────────
+  {
+    cat: "예체능계열",
+    name: "미술·디자인학과",
+    univ: "서울대·홍익대·이화여대 등",
+    core: ["미술 창작"],
+    rec:  ["미술 감상과 비평", "미술과 매체", "드로잉"],
+    req:  ["국어(공통)", "영어(공통)"],
+    note: "실기 역량 중심이나, 미술 이론 과목 이수도 학종에서 긍정적으로 평가."
+  },
+  {
+    cat: "예체능계열",
+    name: "음악학과 / 실용음악",
+    univ: "서울대·한예종·연세대 등",
+    core: ["음악 연주·창작"],
+    rec:  ["음악 감상과 비평", "음악과 미디어"],
+    req:  ["국어(공통)", "영어(공통)"],
+    note: "실기 위주 전형이나 음악 이론 과목 병행 권장."
+  },
+  {
+    cat: "예체능계열",
+    name: "체육학과 / 스포츠과학",
+    univ: "서울대·한국체대·연세대 등",
+    core: ["운동과 건강"],
+    rec:  ["스포츠 생활", "생명과학(일반선택)", "확률과 통계"],
+    req:  ["국어(공통)", "영어(공통)"],
+    note: "한국체대는 과목별 권장 안내. 생명과학 등 자연 과목도 이수 권장."
+  },
+
+  // ── 사범·교직계열 ─────────────────────────
+  {
+    cat: "사범·교직",
+    name: "수학교육과",
+    univ: "서울대·이화여대·고려대 등",
+    core: ["대수", "미적분Ⅰ", "확률과 통계", "미적분Ⅱ"],
+    rec:  ["기하", "수학과 문화"],
+    req:  ["수학(공통)"],
+    note: "수학 교사 양성 목적으로 수학 전 과목 이수 강력 권장."
+  },
+  {
+    cat: "사범·교직",
+    name: "과학교육과 (물·화·생·지)",
+    univ: "서울대·이화여대·부산대 등",
+    core: ["해당 과학 일반선택과목", "해당 과학 진로선택과목"],
+    rec:  ["대수", "미적분Ⅰ", "확률과 통계"],
+    req:  ["수학(공통)", "영어(공통)"],
+    note: "전공 과학 전 과목(일반+진로선택) 이수가 사실상 필수."
+  },
+  {
+    cat: "사범·교직",
+    name: "외국어교육과 (영어·불어·독어 등)",
+    univ: "서울대·한국외대·이화여대 등",
+    core: ["영어Ⅰ·Ⅱ(해당 언어)"],
+    rec:  ["제2외국어 해당 언어 전 과목", "심화 영어"],
+    req:  ["국어(공통)", "영어(공통)"],
+    note: "해당 언어 진로선택 과목까지 이수 강력 권장."
+  },
+];
+
+let activecat = "전체";
+
+function buildTabs() {
+  const cats = ["전체", ...new Set(DB.map(d => d.cat))];
+  const wrap = document.getElementById('catTabs');
+  cats.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'cat-tab' + (c === activecat ? ' active' : '');
+    b.textContent = c;
+    b.onclick = () => {
+      activecat = c;
+      document.querySelectorAll('.cat-tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      render();
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function render() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  let list = DB;
+  if (activecat !== '전체') list = list.filter(d => d.cat === activecat);
+  if (q) {
+    list = list.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      d.cat.toLowerCase().includes(q) ||
+      d.univ.toLowerCase().includes(q) ||
+      [...d.core, ...d.rec, ...d.req].some(s => s.toLowerCase().includes(q))
+    );
+  }
+
+  const wrap = document.getElementById('cards');
+  document.getElementById('countBar').textContent = `총 ${list.length}개 모집단위`;
+  wrap.innerHTML = '';
+
+  if (!list.length) {
+    wrap.innerHTML = '<div class="empty">검색 결과가 없어요.<br>다른 키워드로 검색해 보세요.</div>';
+    return;
+  }
+
+  list.forEach((d, i) => {
+    const card = document.createElement('div');
+    card.className = 'dept-card';
+    card.style.animationDelay = (i * 0.04) + 's';
+    card.innerHTML = `
+      <div class="dept-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="dept-title-row">
+          <span class="dept-category">${d.cat}</span>
+          <span class="dept-name">${d.name}</span>
+          <span class="dept-univ">${d.univ}</span>
+        </div>
+        <div class="toggle-icon">▼</div>
+      </div>
+      <div class="dept-body">
+        ${d.core.length ? `
+          <div class="section-label core">🔴 핵심과목 (사실상 필수)</div>
+          <div class="tags">${d.core.map(s => `<span class="tag core">${s}</span>`).join('')}</div>
+        ` : ''}
+        ${d.rec.length ? `
+          <div class="section-label rec">🟢 권장과목</div>
+          <div class="tags">${d.rec.map(s => `<span class="tag rec">${s}</span>`).join('')}</div>
+        ` : ''}
+        ${d.req.length ? `
+          <div class="section-label req">🔵 필수이수과목</div>
+          <div class="tags">${d.req.map(s => `<span class="tag req">${s}</span>`).join('')}</div>
+        ` : ''}
+        ${d.note ? `<div class="note">💡 ${d.note}</div>` : ''}
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+}
+
+buildTabs();
+render();
+</script>
+</body>
+</html>
